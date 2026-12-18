@@ -55,3 +55,11 @@ def test_공백이_있는_영어_과목은_영어로_분류한다():
 	)
 
 	assert 남김 == [("2026-05-01", "영어", 90)]
+
+	
+def test_내보내기는_큰_값부터_csv로_저장한다(tmp_path):
+	from main import 내보내기
+	경로 = tmp_path / "결과.csv"
+	내보내기({"수학": 10, "영어": 30}, 경로)
+	줄들 = 경로.read_text(encoding="utf-8-sig").splitlines()
+	assert 줄들 == ["분류,합계", "영어,30", "수학,10"]

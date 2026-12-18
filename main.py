@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import sys
 
 import config
 
@@ -98,10 +99,22 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
+    return 합계표
 
+    
+def 내보내기(합계표, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다. (큰 값부터)"""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계표.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        설정 = config.DOMAINS[sys.argv[1]]
+    else:
+        설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
@@ -113,7 +126,9 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
-    분석하고_출력하기(남김, 설정)
+    합계표 = 분석하고_출력하기(남김, 설정)
+    내보내기(합계표)
+    print("결과.csv 로 저장했습니다.")
 
 
 if __name__ == "__main__":
